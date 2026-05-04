@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <form id="bmi-form">
+            <input id="height" type="text" name="height" placeholder="Enter your height in cm">
+            <input id="weight" type="text" name="weight" placeholder="Enter your weight in kg">
+
+            <button type="submit">Confirm</button>
+        </form>
+
+        <div id="result" style="margin-top: 20px; font-family: Arial, sans-serif;">
+            <div id="bmi-value"></div>
+            <div id="bmi-category"></div>
+            <div id="bmi-error" style="color: red;"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('bmi-form');
+        const bmiValue = document.getElementById('bmi-value');
+        const bmiCategory = document.getElementById('bmi-category');
+        const bmiError = document.getElementById('bmi-error');
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            bmiError.textContent = '';
+            bmiValue.textContent = '';
+            bmiCategory.textContent = '';
+
+            const height = document.getElementById('height').value.trim();
+            const weight = document.getElementById('weight').value.trim();
+
+            const response = await fetch('/bmi', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: new URLSearchParams({ height, weight })
+            });
+
+            if (!response.ok) {
+                const message = await response.text();
+                bmiError.textContent = message || 'Please provide valid height and weight.';
+                return;
+            }
+
+            const data = await response.json();
+            bmiValue.textContent = `Your BMI: ${data.bmi}`;
+            bmiCategory.textContent = `Your final result: ${data.category}`;
+        });
+    </script>
+</body>
+</html>
